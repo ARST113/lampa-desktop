@@ -96,3 +96,17 @@ out/
 .idea
 .vscode
 dist
+
+# Rust and Tauri build output
+/src-tauri/target/
+/src-tauri/gen/android/.gradle/
+/src-tauri/gen/android/.idea/
+/src-tauri/gen/android/app/build/
+/src-tauri/gen/android/app/.cxx/
+/src-tauri/gen/android/build/
+/src-tauri/gen/android/local.properties
+
+# Local binaries and session transcripts
+/src-tauri/resources/libmpv-2.dll
+/src-tauri/android-player/build/
+/Переписать_лампу_на_Rust_*.md

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lampa",
+  "version": "1.6.0-ac3.24",
+  "identifier": "com.lampa.desktop",
+  "build": {
+    "frontendDist": "../src/recovery.html",
+    "removeUnusedCommands": false
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Lampa",
+        "create": false,
+        "url": "about:blank",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 640,
+        "minHeight": 480,
+        "visible": false,
+        "backgroundColor": "#14161B",
+        "useHttpsScheme": true,
+        "devtools": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "capabilities": ["main-window"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "useLocalToolsDir": true,
+    "targets": "all",
+    "icon": [
+      "../build/icon.png",
+      "../build/icons/png/32x32.png",
+      "../build/icons/png/128x128.png",
+      "../build/icons/mac/icon.icns",
+      "../build/icons/win/icon.ico"
+    ],
+    "resources": [
+      "resources/libmpv-2.dll",
+      "resources/MPV-FFMPEG-NOTICES.txt"
+    ],
+    "copyright": "Copyright © ARST113",
+    "category": "Entertainment",
+    "shortDescription": "Клиент Lampa для Windows и Android",
+    "longDescription": "Клиент Lampa с сохранением веб-интерфейса и плагинов.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": ["English", "Russian"],
+        "displayLanguageSelector": false,
+        "installerIcon": "../build/icons/win/icon.ico"
+      }
+    },
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

@@ -1,9 +1,8 @@
 // Electron's Chromium network stack avoids the Node.js bundled Undici parser.
 // Node 24's global fetch can crash the main process on a paused HTTP/1 parser
 // when a peer closes its connection (nodejs/undici#5360).
-const { app, net } = require("electron");
-
 async function electronNetFetch(input, options = {}) {
+  const { app, net } = require("electron");
   if (!app.isReady()) {
     throw new Error("Electron network requests require app.whenReady()");
   }

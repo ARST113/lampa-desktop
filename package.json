@@ -8,18 +8,17 @@
     "url": "https://github.com/ARST113/lampa-desktop"
   },
   "desktopName": "lampa-desktop",
-  "main": "src/main.js",
   "engines": {
     "node": ">=24.0.0 <25.0.0",
     "npm": "please-use-yarn",
     "yarn": ">= 4.0.0"
   },
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "build-linux": "electron-builder --linux --publish=never",
-    "build-mac": "electron-builder --mac --publish=never",
-    "build-win": "electron-builder --win --x64 --publish=never",
+    "start": "tauri dev",
+    "dev": "tauri dev",
+    "build:win": "tauri build --bundles nsis --target x86_64-pc-windows-msvc",
+    "build:android": "tauri android build --apk --target aarch64",
+    "android:dev": "tauri android dev --target aarch64",
     "lint": "yarn lint:eslint && yarn lint:prettier",
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier . --check",
@@ -34,15 +33,12 @@
     }
   },
   "dependencies": {
-    "electron-store": "11.0.2",
-    "electron-updater": "6.8.9",
     "which": "7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
+    "@tauri-apps/cli": "2.12.6",
     "commit-and-tag-version": "12.7.3",
-    "electron": "44.4.4",
-    "electron-builder": "26.15.3",
     "eslint": "9.39.4",
     "eslint-config-prettier": "10.1.8",
     "globals": "17.11.0",
@@ -52,125 +48,6 @@
     "name": "ARST113",
     "url": "https://github.com/ARST113/lampa-desktop"
   },
-  "license": "MIT",
-  "build": {
-    "electronVersion": "44.4.4",
-    "electronDist": ".cache/electron-ac3-eac3",
-    "extraResources": [
-      {
-        "from": ".cache/subtitle-tools",
-        "to": "subtitle-tools",
-        "filter": [
-          "ffmpeg.exe",
-          "ffprobe.exe",
-          "FFmpeg-LICENSE.txt",
-          "FFmpeg-README.txt"
-        ]
-      }
-    ],
-    "files": [
-      "src/**/*",
-      "build/icon.svg",
-      "build/icon.png",
-      "build/icons/**/*"
-    ],
-    "appId": "com.lampa.desktop",
-    "productName": "Lampa",
-    "artifactName": "lampa-${arch}-${version}.${ext}",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "deb",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "rpm",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        "AppImage"
-      ],
-      "icon": "build/icons/linux",
-      "category": "Multimedia",
-      "desktop": {
-        "entry": {
-          "Name": "Lampa",
-          "Comment": "Десктопное приложение-клиент для Lampa",
-          "Categories": "Multimedia;",
-          "StartupWMClass": "lampa-desktop",
-          "MimeType": "application/x-lampa"
-        }
-      },
-      "maintainer": "ARST113",
-      "vendor": "ARST113",
-      "executableName": "lampa-desktop"
-    },
-    "mac": {
-      "category": "public.app-category.utilities",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "icon": "build/icons/mac/icon.icns"
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icons/win/icon.ico",
-      "verifyUpdateCodeSignature": true
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": true,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "runAfterFinish": false,
-      "installerIcon": "build/icons/win/icon.ico",
-      "uninstallerIcon": "build/icons/win/icon.ico",
-      "license": "LICENSE"
-    },
-    "publish": {
-      "provider": "github",
-      "channel": "ac3",
-      "owner": "ARST113",
-      "repo": "lampa-desktop"
-    },
-    "portable": {
-      "artifactName": "lampa-portable-${arch}-${version}.${ext}"
-    }
-  },
-  "files": [
-    "src/**/*",
-    "node_modules/*",
-    "build/icon.svg",
-    "build/icon.png",
-    "build/icons/**/*"
-  ],
+  "license": "GPL-2.0-only",
   "packageManager": "yarn@4.9.4"
 }

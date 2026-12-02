@@ -1,0 +1,63 @@
+LAMPA WINDOWS NATIVE PLAYER - THIRD-PARTY NOTICES AND PROVENANCE
+=================================================================
+
+Bundled binary
+--------------
+File: libmpv-2.dll (Windows x64)
+Size: 121,889,792 bytes
+SHA-256: 13c9ea4260760058f506df2fd4bfe5fa82db14a9d1be4131acb35648141bf8a3
+
+Locked upstream package
+-----------------------
+Builder: zhongfly/mpv-winbuild (GPL build with FFmpeg)
+Project: https://github.com/zhongfly/mpv-winbuild
+Release tag recorded by the supplied lock: 2026-10-14-7c4f662c08
+Archive: mpv-dev-x86_64-20261014-git-7c4f662c08.7z
+Archive SHA-256: c88b6c9cc368495dc4f8d66fec3b10f720d8a2bd6d7aa5d857bdda218393d174
+
+The recorded release asset was no longer available (HTTP 404). The exact
+archive was obtained from the matching GitHub Actions artifact, without
+substituting another tag or build:
+Run: https://github.com/zhongfly/mpv-winbuild/actions/runs/38602995704
+Artifact ID: 11914584323
+Artifact name: mpv-dev-x86_64-20261014-git-7c4f662c08.7z
+
+The archive hash above was verified before extraction. Only libmpv-2.dll was
+copied into the project resources; existing binaries were not overwritten.
+The DLL contains mpv, FFmpeg and their linked dependencies. Version strings
+and decoder availability are probed at runtime from libmpv itself rather than
+claimed solely from the archive name.
+
+Components and licenses
+-----------------------
+- mpv / libmpv: GPL-2.0-or-later. Sources: https://github.com/mpv-player/mpv
+- FFmpeg (including libavcodec): LGPL-2.1-or-later by default; GPL components
+  and --enable-gpl/--enable-version3 builds can require GPL-2.0-or-later or
+  GPL-3.0-or-later. Sources and license texts:
+  https://github.com/FFmpeg/FFmpeg and https://ffmpeg.org/legal.html
+- Other linked dependencies retain their respective licenses as identified by
+  the mpv-winbuild builder. Their source/version records belong to the builder
+  and are not replaced by this notice.
+
+Adapted code
+------------
+The minimal libmpv client binding and integration approach were adapted from
+the locally supplied Lampyris Windows implementation:
+Lampyris: GPL-3.0-or-later, https://github.com/polons123/lampyris
+Local reference: src-tauri/vendor/lampyris/windows/src/mpv.rs and player.rs
+Lampyris license text is preserved at src-tauri/vendor/lampyris/LICENSE.
+The existing src-tauri/vendor/lampyris/THIRD-PARTY.md is preserved unchanged.
+
+Compatibility and distribution
+------------------------------
+The root Cargo package still declares license = "GPL-2.0-only". That is not
+compatible with combining GPL-2.0-only application code and a GPL-3.0-only
+FFmpeg build in one distributed derivative work. If the bundled FFmpeg build
+requires GPL-3.0-or-later, the combined distributed application must be offered
+under GPL-3.0-or-later, with the corresponding source-offer obligations. The
+root package license was intentionally not changed as part of this task.
+
+This source-tree resource and runtime probe are not a release bundle. Before
+publishing an installer/executable, confirm the exact FFmpeg configuration and
+all linked dependency licenses, provide required license texts and source
+access, and resolve the root-license incompatibility.

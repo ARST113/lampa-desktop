@@ -51,6 +51,7 @@
         <button id="open" type="submit" class="primary">Открыть адрес</button>
         <button id="default" type="button">Открыть lampa.mx</button>
         <button id="retry" type="button">Повторить</button>
+        <button id="cancel" type="button" hidden>Отмена</button>
       </div>
     </form>
     <small id="hint">Ожидаем ответ сервера. Если он недоступен, появится причина ошибки и можно будет сразу исправить адрес.</small>
@@ -64,6 +65,9 @@
       const heading = document.querySelector("h1");
       const description = document.getElementById("description");
       const hint = document.getElementById("hint");
+      const query = new URLSearchParams(location.search);
+      const savedUrl = query.get("url") || "http://lampa.mx/";
+      const editing = !window.recoveryAPI && query.get("mode") === "settings";
 
       function showState(state) {
         if (!state || !["loading", "rendering", "error"].includes(state.phase)) return;
@@ -96,11 +100,15 @@
           return;
         }
 
-        // The native parent keeps this exact page on screen while the hidden
-        // candidate window loads. Do not navigate this page or show a black flash.
+        // Keep the recovery controls visible while the desktop runtime checks
+        // the requested URL; a successful request navigates the WebView.
         showState({ phase: "loading", url: url.href });
         try {
-          await window.recoveryAPI.tryUrl(url.href);
+          if (window.recoveryAPI) {
+            await window.recoveryAPI.tryUrl(url.href);
+          } else {
+            await window.__TAURI__.core.invoke("app_load_url", { url: url.href });
+          }
         } catch (error) {
           showState({ phase: "error", url: url.href, error: String(error?.message || error) });
         }
@@ -116,9 +124,26 @@
       document.getElementById("retry").addEventListener("click", () => {
         void attempt(input.value);
       });
-      window.recoveryAPI.onState(showState);
-      const query = new URLSearchParams(location.search);
-      showState({ phase: "loading", url: query.get("url") || "http://lampa.mx/" });
+      document.getElementById("cancel").addEventListener("click", () => {
+        void attempt(savedUrl);
+      });
+      if (window.recoveryAPI) window.recoveryAPI.onState(showState);
+      if (window.recoveryAPI) {
+        showState({ phase: "loading", url: query.get("url") || "http://lampa.mx/" });
+      } else if (editing) {
+        heading.textContent = "Адрес сервера Lampa";
+        description.textContent = "Укажите адрес Lampa или своего сервера Lampac.";
+        input.value = savedUrl;
+        message.className = "message idle";
+        messageText.textContent = "Текущий адрес: " + savedUrl;
+        hint.textContent = "Новый адрес будет сохранён в настройках приложения.";
+        document.getElementById("open").textContent = "Сохранить и открыть";
+        document.getElementById("retry").hidden = true;
+        document.getElementById("cancel").hidden = false;
+      } else {
+        showState({ phase: "error", url: query.get("url") || "http://lampa.mx/",
+          error: query.get("error") || "Укажите адрес сервера или повторите подключение." });
+      }
       input.focus();
     })();
   </script>

@@ -8,6 +8,9 @@ const plugin = fs.readFileSync(path.join(root, "src/plugin.js"), "utf8");
 const metadata = JSON.parse(
   fs.readFileSync(path.join(root, "package.json"), "utf8"),
 );
+const tauriConfig = JSON.parse(
+  fs.readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8"),
+);
 const license = fs.readFileSync(path.join(root, "LICENSE"), "utf8");
 
 test("Donation controls and payment links are absent", () => {
@@ -27,6 +30,10 @@ test("About uses fork and prerelease-compatible API", () => {
 
 test("Package metadata and license are consistent with the fork", () => {
   assert.equal(metadata.author.name, "ARST113");
-  assert.equal(metadata.build.linux.vendor, "ARST113");
+  assert.equal(tauriConfig.identifier, "com.lampa.desktop");
+  assert.equal(tauriConfig.productName, metadata.productName);
+  assert.equal(tauriConfig.version, metadata.version);
+  assert.equal(metadata.license, "GPL-2.0-only");
   assert.match(license, /GNU GENERAL PUBLIC LICENSE/);
+  assert.match(license, /Version 2, June 1991/);
 });

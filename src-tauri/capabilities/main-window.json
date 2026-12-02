@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Доступ основного окна к стандартным возможностям Tauri. Пользовательские команды дополнительно ограничены origin guard.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "allow-lampa-api",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

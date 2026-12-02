@@ -1,0 +1,52 @@
+ARX / Just Plus / JustPlayer provenance
+======================================
+
+The Java sources, resources, baseline profile and bundled binary AARs in this
+Android library were copied from the local Arst-player- reference tree at
+revision 31cffb0dea6c318179073561128194bbd84d0647. That tree identifies itself
+as an ARX port of Just Plus / JustPlayer, itself derived from the open-source
+brouken/player player. The reference root LICENSE is the Unlicense and is
+retained verbatim as LICENSE in this module. The migration does not claim
+authorship of the upstream player.
+
+Local integration changes are limited to Android-library packaging, host
+manifest/provider coexistence, embedded initialization, the Lampa JNI adapter,
+and narrow hooks in the reference player needed to apply PlayerConfig without
+creating a second player.
+
+Bundled local AARs
+------------------
+
+lib-exoplayer-release.aar and lib-ui-release.aar are the reference's locally
+patched Media3 1.11.1 builds. Other lib-decoder-*.aar files are the reference's
+FFmpeg, dav1d, IAMF and MPEG-H extension builds. In particular, the transferred
+FFmpeg audio build documents DCA/DTS, DTS-HD/MLP/TrueHD, AAC, AC-3, E-AC-3,
+Opus and FLAC decoders, and the transferred AV1 build documents a locally
+rebuilt 10-bit dav1d path. See src/main/libs/README.md for the exact supplied
+build notice. These binaries are not rebuilt or replaced by this migration.
+
+The double-tap player Java classes were already relocated into the reference's
+app source tree under com.brouken.player.dtpv. Its standalone resource module
+was copied into this library; its original manifest is retained as
+src/main/doubletapplayerview-manifest.xml for provenance and is not an active
+source-set manifest.
+
+Third-party dependencies
+------------------------
+
+Maven dependencies retain their respective upstream licenses and notices,
+including Media3 (Apache-2.0), AndroidX (Apache-2.0), OkHttp (Apache-2.0),
+Glide (BSD/Apache-2.0), ZXing (Apache-2.0), Material (Apache-2.0), Sentry
+(MIT), smbj (Apache-2.0), and the decoder projects' own licenses. Bundled AARs
+may contain additional META-INF license/notice files; those files are preserved
+unaltered inside the AARs.
+
+Host-only exclusions
+--------------------
+
+No signing configuration, keystore, release ABI filtering, product flavors,
+git-derived application versioning, in-app self-update enablement, Sentry DSN,
+crash reporting, global crash handler, browser launcher, or replacement Tauri
+Application is included. Update/reporting code remains compiled but is disabled
+at runtime. The host's existing launcher, FileProvider and application ID remain
+authoritative.

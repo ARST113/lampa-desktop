@@ -1,0 +1,5 @@
+include ':app'
+include ':android-player'
+project(':android-player').projectDir = new File('../../android-player')
+
+apply from: 'tauri.settings.gradle'

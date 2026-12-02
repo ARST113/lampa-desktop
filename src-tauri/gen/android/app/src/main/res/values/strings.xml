@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">"Lampa"</string>
+    <string name="main_activity_title">"Lampa"</string>
+    <string name="lampa_change_address_description">"Изменить адрес Lampa"</string>
+    <string name="lampa_change_address">"Изменить адрес Lampa"</string>
+    <string name="lampa_address_hint">"Адрес Lampa"</string>
+    <string name="lampa_address_helper">"Введите полный адрес http:// или https://"</string>
+    <string name="lampa_address_load">"Загрузить"</string>
+    <string name="lampa_address_invalid">"Нужен полный HTTP(S)-адрес без логина и пароля"</string>
+</resources>

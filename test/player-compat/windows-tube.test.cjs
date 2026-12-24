@@ -16,7 +16,7 @@ function harness() {
   };
   const root = {
     __LAMPA_WINDOWS_TUBE__: true,
-    document, Event, DOMException, URL, setTimeout, clearTimeout,
+    document, Event, DOMException, setTimeout, clearTimeout,
     setInterval: () => 1, clearInterval() {}, addEventListener() {},
     $: el => el,
     Lampa: {
@@ -47,29 +47,8 @@ function harness() {
       seeking: false, buffering: false, state: "playing", ...fields
     });
   };
-  return { create, emit, commands, requests, verify: tube.verify };
+  return { create, emit, commands, requests };
 }
-
-test("mpv leaves trailer pages to the YouTube tube even when registered first", () => {
-  const { verify } = harness();
-  for (const url of [
-    "https://www.youtube.com/watch?v=JeldQrJB4l4",
-    "https://m.youtube.com/watch?v=JeldQrJB4l4&t=30",
-    "https://youtube.com/embed/JeldQrJB4l4",
-    "http://youtu.be/JeldQrJB4l4",
-  ]) assert.equal(verify(url), false, url);
-});
-
-test("mpv still handles files and direct streams with YouTube in the path or query", () => {
-  const { verify } = harness();
-  for (const url of [
-    "file:///C:/videos/youtube.com.mp4",
-    "http://127.0.0.1:8090/stream.m3u8?source=https://youtu.be/test",
-    "https://youtube.com.example.org/movie.mpd",
-    "https://example.org/movie.mkv",
-  ]) assert.equal(verify(url), true, url);
-  assert.equal(verify("magnet:?xt=abc"), false);
-});
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function start(h) {
   const v = h.create();

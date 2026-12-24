@@ -76,6 +76,32 @@ async function electronNetFetch(input, options = {}) {
 
 module.exports = { electronNetFetch };
 
+// protocol.handle supplies Chromium's referrer separately from the headers.
+// Constructing a Request with a new signal resets it to about:client, while
+// net.request reads the Referer header. YouTube rejects missing identity (153).
+function restoreYouTubeReferer(input, init, req) {
+  const referrer = init.referrer ?? input.referrer;
+  const policy = init.referrerPolicy ?? input.referrerPolicy;
+  if (
+    req.method !== "GET" ||
+    req.headers.has("referer") ||
+    typeof referrer !== "string" ||
+    !referrer.startsWith("https://yumata.github.io/") ||
+    policy === "no-referrer" ||
+    policy === "same-origin"
+  )
+    return;
+
+  const url = new URL(req.url);
+  if (
+    (url.origin === "https://www.youtube.com" ||
+      url.origin === "https://www.youtube-nocookie.com") &&
+    url.pathname.startsWith("/embed/")
+  ) {
+    req.headers.set("Referer", new URL(referrer).origin + "/");
+  }
+}
+
 /*
 Copyright (c) Electron contributors
 Copyright (c) 2013-2020 GitHub Inc.
@@ -176,6 +202,7 @@ function requestHTTP(input, init) {
       }
     });
     try {
+      restoreYouTubeReferer(input, init, req);
       if (req.mode && (req.mode !== "cors" || origin))
         r.setHeader("Sec-Fetch-Mode", req.mode);
       for (const [key, value] of req.headers) r.setHeader(key, value);

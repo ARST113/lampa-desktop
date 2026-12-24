@@ -16,7 +16,10 @@ function fixture() {
       assert.equal(options.bypassCustomProtocolHandlers, true);
       assert.equal(options.session, session.defaultSession);
       const req = Object.assign(new EventEmitter(), {
-        setHeader() {},
+        headers: new Headers(),
+        setHeader(name, value) {
+          this.headers.set(name, value);
+        },
         end() {},
         aborts: 0,
         abort() {
@@ -40,6 +43,7 @@ function fixture() {
           ? { app: { isReady: () => true }, net, session }
           : require(name),
       Request,
+      URL,
       Response,
       Headers,
       AbortController,
@@ -50,10 +54,8 @@ function fixture() {
       clearTimeout,
     },
   );
-  return function exchange(headers) {
-    const promise = module.exports.electronNetFetch(
-      "https://example.invalid/plugin.js",
-    );
+  return function exchange(headers, input = "https://example.invalid/plugin.js") {
+    const promise = module.exports.electronNetFetch(input);
     promise.catch(() => {});
     const req = requests.at(-1);
     const response = Object.assign(
@@ -64,6 +66,53 @@ function fixture() {
     return { req, promise };
   };
 }
+
+const embed = "https://www.youtube.com/embed/JeldQrJB4l4?enablejsapi=1";
+const bridge = "https://yumata.github.io/lampa/youtube.html?private=1";
+
+async function referer(url = embed, options = {}) {
+  const input = new Request(url, { referrer: bridge, ...options });
+  const { req, promise } = fixture()({}, input);
+  await (await promise).text();
+  return req.headers.get("referer");
+}
+
+test("YouTube embeds receive only the Lampa bridge origin", async () => {
+  assert.equal(await referer(), "https://yumata.github.io/");
+  assert.equal(
+    await referer(embed.replace("youtube.com", "youtube-nocookie.com"), {
+      referrer: "https://yumata.github.io/",
+    }),
+    "https://yumata.github.io/",
+  );
+});
+
+test("preserve an explicit Referer and respect referrer restrictions", async () => {
+  const existing = "https://example.invalid/";
+  assert.equal(await referer(embed, { headers: { Referer: existing } }), existing);
+  for (const options of [
+    { referrerPolicy: "no-referrer" },
+    { referrerPolicy: "same-origin" },
+    { referrer: "" },
+    { referrer: "about:client" },
+    { referrer: "https://yumata.github.io.example.invalid/" },
+    { method: "POST" },
+  ]) {
+    assert.equal(await referer(embed, options), null);
+  }
+});
+
+test("leave non-embed destinations alone", async () => {
+  for (const url of [
+    "https://www.youtube.com/iframe_api",
+    "https://www.youtube.com/embedder/video",
+    "https://www.youtube.com.example.invalid/embed/video",
+    "https://www.youtube.com:8443/embed/video",
+    "http://www.youtube.com/embed/video",
+  ]) {
+    assert.equal(await referer(url), null);
+  }
+});
 
 test("a non-ByteString Lampac label does not hide the body or other headers", async () => {
   const exchange = fixture();

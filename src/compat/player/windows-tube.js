@@ -3,7 +3,6 @@
   if (!root.__LAMPA_WINDOWS_TUBE__ || root.top !== root) return;
   const CLASS = "lampa-native-mpv";
   const READY = "lampa-native-mpv-ready";
-  const C = root.LampaPlayerCompat;
   const backend = root.LampaNativePlayer;
   const hidden = new Map();
   let active = null;
@@ -327,11 +326,21 @@
     return el;
   }
 
+  function acceptsSource(src) {
+    // Lampa selects the first matching tube. The bundled mpv has ytdl
+    // disabled, so leave YouTube pages to Lampa's own iframe player.
+    let url;
+    try { url = new URL(src); } catch { return false; }
+    if (url.protocol === "file:") return true;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    return !/(^|\.)(youtube\.com|youtu\.be)\.?$/i.test(url.hostname);
+  }
+
   function install() {
     const L = root.Lampa;
     if (!L?.PlayerVideo?.registerTube || !L.Player || !root.$ || !backend) return false;
     if (registered === L.PlayerVideo) return true;
-    L.PlayerVideo.registerTube({ name: "mpv", verify: src => /^(https?|file):/i.test(String(src)), create(callback) {
+    L.PlayerVideo.registerTube({ name: "mpv", verify: acceptsSource, create(callback) {
       if (active) active.destroy();
       const tube = createTube(L); active = tube;
       callback(tube); return root.$(tube);

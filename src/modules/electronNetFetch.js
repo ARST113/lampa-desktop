@@ -22,7 +22,7 @@ async function electronNetFetch(input, options = {}) {
   headersTimeout.unref();
   let response;
   try {
-    response = await net.fetch(input, {
+    response = await requestHTTP(input, {
       ...options,
       signal: AbortSignal.any(
         [abort.signal, input?.signal, options.signal].filter(Boolean),
@@ -76,3 +76,117 @@ async function electronNetFetch(input, options = {}) {
 }
 
 module.exports = { electronNetFetch };
+
+/*
+Copyright (c) Electron contributors
+Copyright (c) 2013-2020 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+// HTTP(S) adapter based on Electron 44.4.4 fetchWithSession (MIT).
+// The request stays on Chromium's default session. In 44.4.4 the built-in
+// net.fetch can throw *outside* its promise when headers are not ByteStrings.
+function requestHTTP(input, init) {
+  const { Readable, Writable } = require("node:stream");
+  const { session } = require("electron");
+  return new Promise((resolve, reject) => {
+    const req = new Request(input, init);
+    const signal = req.signal;
+    if (signal.aborted) {
+      if (req.body) req.body.cancel(signal.reason).catch(() => {});
+      reject(signal.reason);
+      return;
+    }
+    const origin = req.headers.get("origin") ?? undefined;
+    const r = net.request({
+      session: session.defaultSession,
+      method: req.method,
+      url: req.url,
+      origin,
+      credentials:
+        req.credentials === "same-origin" && !origin
+          ? "include"
+          : req.credentials,
+      cache: req.cache,
+      redirect: req.redirect,
+      referrerPolicy: req.referrerPolicy,
+      bypassCustomProtocolHandlers: true,
+    });
+    let stopped = false;
+    const fail = (error) => {
+      if (stopped) return;
+      stopped = true;
+      signal.removeEventListener("abort", onAbort);
+      reject(error);
+      r.abort();
+    };
+    const onAbort = () => fail(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+    r.on("error", (error) => {
+      stopped = true;
+      signal.removeEventListener("abort", onAbort);
+      reject(error);
+    });
+    r.once("response", (resp) => {
+      if (stopped) return;
+      resp.once("close", () => signal.removeEventListener("abort", onAbort));
+      try {
+        const headers = new Headers();
+        for (const [name, value] of Object.entries(resp.headers)) {
+          const text = Array.isArray(value) ? value.join(", ") : value;
+          // Lampac's optional server label can begin with an emoji. The
+          // Chromium response is usable but Headers.set requires ByteString.
+          // Preserve valid labels and never discard policy or cookie fields.
+          if (
+            name.toLowerCase() === "x-lampac-server" &&
+            /[^\x00-\xff]/.test(text)
+          )
+            continue;
+          headers.set(name, text);
+        }
+        const empty =
+          req.method === "HEAD" ||
+          [101, 204, 205, 304].includes(resp.statusCode);
+        const body = empty ? null : Readable.toWeb(resp);
+        const response = new Response(body, {
+          headers,
+          status: resp.statusCode,
+          statusText: resp.statusMessage,
+        });
+        if (empty) resp.resume();
+        resolve(response);
+      } catch (error) {
+        fail(error);
+      }
+    });
+    try {
+      if (req.mode && (req.mode !== "cors" || origin))
+        r.setHeader("Sec-Fetch-Mode", req.mode);
+      for (const [key, value] of req.headers) r.setHeader(key, value);
+      if (req.body) {
+        req.body.pipeTo(Writable.toWeb(r), { signal }).catch(fail);
+      } else {
+        r.end();
+      }
+    } catch (error) {
+      fail(error);
+    }
+  });
+}
